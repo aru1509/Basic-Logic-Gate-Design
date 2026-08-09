@@ -1,0 +1,58 @@
+module tb_basic_gates;
+
+    // Inputs & Outputs
+    logic a, b;
+    logic out_and, out_or, out_xor, out_nand, out_nor, out_xnor, out_not_a;
+
+    // Reference variables (declared at module level)
+    logic exp_and, exp_or, exp_xor, exp_nand, exp_nor, exp_xnor, exp_not_a;
+
+    int pass_cnt = 0;
+    int fail_cnt = 0;
+
+    // Instantiate DUT
+    basic_gates dut (
+        .a(a), .b(b),
+        .out_and(out_and), .out_or(out_or), .out_xor(out_xor),
+        .out_nand(out_nand), .out_nor(out_nor), .out_xnor(out_xnor),
+        .out_not_a(out_not_a)
+    );
+
+    initial begin
+        $display("-------------------------------------------------------------------");
+        $display(" A B | AND OR XOR NAND NOR XNOR NOT_A | STATUS");
+        $display("-------------------------------------------------------------------");
+
+        for (int i = 0; i < 4; i++) begin
+            {a, b} = i[1:0];
+
+            // Calculate expected reference outputs
+            exp_and   = a & b;
+            exp_or    = a | b;
+            exp_xor   = a ^ b;
+            exp_nand  = ~(a & b);
+            exp_nor   = ~(a | b);
+            exp_xnor  = ~(a ^ b);
+            exp_not_a = ~a;
+
+            #5; // Wait for propagation delay
+
+            if ({out_and, out_or, out_xor, out_nand, out_nor, out_xnor, out_not_a} === 
+                {exp_and, exp_or, exp_xor, exp_nand, exp_nor, exp_xnor, exp_not_a}) begin
+                pass_cnt++;
+                $display(" %b %b |  %b   %b   %b    %b    %b    %b     %b   | PASS", 
+                         a, b, out_and, out_or, out_xor, out_nand, out_nor, out_xnor, out_not_a);
+            end else begin
+                fail_cnt++;
+                $display(" %b %b |  %b   %b   %b    %b    %b    %b     %b   | FAIL", 
+                         a, b, out_and, out_or, out_xor, out_nand, out_nor, out_xnor, out_not_a);
+            end
+        end
+
+        $display("-------------------------------------------------------------------");
+        $display("TEST DONE. Passed: %0d | Failed: %0d", pass_cnt, fail_cnt);
+        $display("-------------------------------------------------------------------");
+        $finish;
+    end
+
+endmodule
